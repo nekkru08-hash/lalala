@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>{{ assignment.title }}</h1>
+  <p>Занятие: <a href="{% url 'lesson-detail' assignment.lesson.pk %}">{{ assignment.lesson.title }}</a></p>
+  <p>Срок: {{ assignment.deadline }} · Максимум: {{ assignment.max_score }} баллов</p>
+  <p>{{ assignment.text|linebreaksbr }}</p>
+
+  {% if is_teacher %}
+    <h2>Работы студентов</h2>
+    {% for s in submissions %}
+      <div>
+        <p>
+          <b>{{ s.student.username }}</b> · <span>{{ s.get_status_display }}</span>
+          {% if s.is_late %}· ОПОЗДАНИЕ{% endif %}
+          {% if s.score is not None %}· {{ s.score }} баллов{% endif %}
+        </p>
+        {% if s.text %}<p>{{ s.text|linebreaksbr }}</p>{% endif %}
+        {% if s.file %}<p><a href="{{ s.file.url }}">Файл</a></p>{% endif %}
+
+        {% if s.status == 'sent' %}
+          <form method="post" action="{% url 'grade' s.pk %}">
+            {% csrf_token %}
+            Балл: <input type="number" name="score" min="0" max="{{ assignment.max_score }}">
+            Комментарий: <input name="comment">
+            <button name="action" value="accept">Принять</button>
+            <button name="action" value="return">На доработку</button>
+          </form>
+        {% endif %}
+      </div>
+    {% empty %}
+      <p>Работ пока нет</p>
+    {% endfor %}
+
+  {% else %}
+    <h2>Моя работа</h2>
+    {% if my_submission %}
+      <p>Статус: <span>{{ my_submission.get_status_display }}</span></p>
+      {% if my_submission.score is not None %}<p>Балл: {{ my_submission.score }} из {{ assignment.max_score }}</p>{% endif %}
+      {% if my_submission.comment %}<p>Комментарий преподавателя: {{ my_submission.comment }}</p>{% endif %}
+    {% endif %}
+
+    {% if can_submit %}
+      <form method="post" action="{% url 'submit' assignment.pk %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button>{% if my_submission %}Пересдать{% else %}Сдать{% endif %}</button>
+      </form>
+    {% endif %}
+  {% endif %}
+{% endblock %}
