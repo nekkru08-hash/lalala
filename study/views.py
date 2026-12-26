@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from courses.models import StudyGroup, Enrollment
 from courses.views import is_admin
-from .models import Lesson, Assignment, Submission
+from .models import Lesson, Assignment, Submission, Attendance
 from .forms import LessonForm, AssignmentForm, SubmissionForm
 
 
@@ -84,10 +84,17 @@ def lesson_detail(request, pk):
     teacher = is_teacher_of(request.user, group)
 
     assignments = lesson.assignments.all()
+    students = group.enrollments.filter(status='studying').select_related('student')
+
+    present_ids = []
+    for attendance in lesson.attendances.filter(present=True):
+        present_ids.append(attendance.student_id)
 
     return render(request, 'study/lesson_detail.html', {
         'lesson': lesson,
         'assignments': assignments,
+        'students': students,
+        'present_ids': present_ids,
         'is_teacher': teacher,
     })
 
@@ -200,3 +207,20 @@ def grade(request, pk):
     submission.status = 'accepted'
     submission.save()
     return redirect('assignment-detail', assignment.pk)
+
+
+@login_required
+def attendance_save(request, pk):
+    lesson = get_object_or_404(Lesson, pk=pk)
+    if not is_teacher_of(request.user, lesson.group):
+        raise Http404
+
+    if request.method == 'POST':
+        present_ids = request.POST.getlist('present')
+        lesson.attendances.all().delete()
+
+        for enrollment in lesson.group.enrollments.filter(status='studying'):
+            present = str(enrollment.student.pk) in present_ids
+            Attendance.objects.create(lesson=lesson, student=enrollment.student, present=present)
+
+    return redirect('lesson-detail', lesson.pk)

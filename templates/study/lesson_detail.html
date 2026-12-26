@@ -16,4 +16,21 @@
     <p>Заданий нет</p>
   {% endfor %}
 
+  {% if is_teacher %}
+    <h2>Посещаемость</h2>
+    <form method="post" action="{% url 'attendance-save' lesson.pk %}">
+      {% csrf_token %}
+      {% for e in students %}
+        <p>
+          <label>
+            <input type="checkbox" name="present" value="{{ e.student.pk }}" {% if e.student.pk in present_ids %}checked{% endif %}>
+            {{ e.student.username }}
+          </label>
+        </p>
+      {% empty %}
+        <p>В группе нет студентов</p>
+      {% endfor %}
+      <button>Сохранить</button>
+    </form>
+  {% endif %}
 {% endblock %}
