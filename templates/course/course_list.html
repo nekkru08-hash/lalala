@@ -1,6 +1,22 @@
 {% extends 'base.html' %}
 {% block content %}
   <h1>Все курсы</h1>
+
+  <form method="get">
+    <input name="q" value="{{ q }}" placeholder="Поиск по названию">
+    Цена до <input type="number" name="price_max" value="{{ price_max }}">
+    <label><input type="checkbox" name="only_open" value="1" {% if only_open %}checked{% endif %}> Только открытые</label>
+    <select name="sort">
+      <option value="new" {% if sort == 'new' %}selected{% endif %}>Новые</option>
+      <option value="cheap" {% if sort == 'cheap' %}selected{% endif %}>Дешевле</option>
+      <option value="expensive" {% if sort == 'expensive' %}selected{% endif %}>Дороже</option>
+    </select>
+    <button>Найти</button>
+    <a href="{% url 'course-list' %}">Сбросить</a>
+  </form>
+
+  <p>Найдено: {{ stats.count }} · Средняя цена {{ stats.avg_price|floatformat:0|default:"—" }}</p>
+
   <div>
   {% for course in courses %}
     <div>
