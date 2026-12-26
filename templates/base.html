@@ -9,6 +9,7 @@
   <nav>
     <a href="{% url 'home' %}">AcademyOS</a>
     <a href="{% url 'course-list' %}">Курсы</a>
+    <a href="{% url 'stats' %}">Статистика</a>
 
     {% if user.is_authenticated %}
       <a href="{% url 'my-groups' %}">Мои группы</a>

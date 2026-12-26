@@ -192,3 +192,21 @@ def enrollment_reject(request, pk):
         enrollment.save()
 
     return redirect('enrollment-list')
+
+
+def stats(request):
+    courses_count = Course.objects.count()
+    groups_count = StudyGroup.objects.count()
+    pending_count = Enrollment.objects.filter(status='pending').count()
+    studying_count = Enrollment.objects.filter(status='studying').count()
+    avg_price = Course.objects.aggregate(avg=Avg('price'))['avg']
+    top_courses = Course.objects.annotate(total=Count('enrollments')).order_by('-total')[:5]
+
+    return render(request, 'course/stats.html', {
+        'courses_count': courses_count,
+        'groups_count': groups_count,
+        'pending_count': pending_count,
+        'studying_count': studying_count,
+        'avg_price': avg_price,
+        'top_courses': top_courses,
+    })
