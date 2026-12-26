@@ -1,6 +1,9 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.http import Http404
 from django.db.models import Avg, Count
-from .models import Course
+from .models import Course, StudyGroup
+from .forms import CourseForm, GroupForm
 
 
 def home(request):
@@ -58,3 +61,58 @@ def course_detail(request, pk):
         'course': course,
         'groups': groups,
     })
+
+
+def is_admin(user):
+    if user.is_superuser:
+        return True
+    return user.role == 'admin'
+
+
+@login_required
+def course_create(request):
+    if not is_admin(request.user):
+        raise Http404
+
+    if request.method == 'POST':
+        form = CourseForm(request.POST, request.FILES)
+        if form.is_valid():
+            course = form.save()
+            return redirect('course-detail', course.pk)
+    else:
+        form = CourseForm()
+
+    return render(request, 'form.html', {'form': form, 'title': 'Новый курс'})
+
+
+@login_required
+def course_update(request, pk):
+    if not is_admin(request.user):
+        raise Http404
+    course = get_object_or_404(Course, pk=pk)
+
+    if request.method == 'POST':
+        form = CourseForm(request.POST, request.FILES, instance=course)
+        if form.is_valid():
+            form.save()
+            return redirect('course-detail', course.pk)
+    else:
+        form = CourseForm(instance=course)
+
+    return render(request, 'form.html', {'form': form, 'title': 'Изменить курс'})
+
+
+@login_required
+def group_create(request):
+    if not is_admin(request.user):
+        raise Http404
+
+    if request.method == 'POST':
+        form = GroupForm(request.POST, request.FILES)
+        if form.is_valid():
+            group = form.save()
+            return redirect('course-detail', group.course.pk)
+    else:
+        form = GroupForm()
+
+    return render(request, 'form.html', {'form': form, 'title': 'Новая группа'})

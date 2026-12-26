@@ -1,6 +1,9 @@
 {% extends 'base.html' %}
 {% block content %}
   <h1>Все курсы</h1>
+  {% if user.role == 'admin' or user.is_superuser %}
+    <p><a href="{% url 'course-create' %}">+ Добавить курс</a></p>
+  {% endif %}
 
   <form method="get">
     <input name="q" value="{{ q }}" placeholder="Поиск по названию">
