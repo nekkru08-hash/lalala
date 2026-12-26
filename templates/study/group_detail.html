@@ -4,6 +4,24 @@
   <h1>Группа {{ group.name }}</h1>
   <p>{{ group.course.title }} · {{ group.teacher.username }} · {{ group.days }} {{ group.time }} · каб. {{ group.room }}</p>
 
+  {% if not is_teacher %}
+    <p>Я был на {{ my_present }} из {{ lessons|length }} занятий</p>
+  {% endif %}
+
+  <h2>Объявления</h2>
+  {% if is_teacher %}
+    <form method="post" action="{% url 'announcement-create' group.pk %}">
+      {% csrf_token %}
+      <textarea name="text" placeholder="Например: завтра занятия не будет" required></textarea>
+      <button>Опубликовать</button>
+    </form>
+  {% endif %}
+  {% for a in announcements %}
+    <p><span>{{ a.created_at|date:"d.m.Y H:i" }}</span><br>{{ a.text|linebreaksbr }}</p>
+  {% empty %}
+    <p>Объявлений нет</p>
+  {% endfor %}
+
   <h2>Занятия</h2>
   {% if is_teacher %}
     <p><a href="{% url 'lesson-create' group.pk %}">+ Занятие</a></p>

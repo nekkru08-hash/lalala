@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from courses.models import StudyGroup, Enrollment
 from courses.views import is_admin
-from .models import Lesson, Assignment, Submission, Attendance
+from .models import Lesson, Assignment, Submission, Attendance, Announcement
 from .forms import LessonForm, AssignmentForm, SubmissionForm
 
 
@@ -46,11 +46,15 @@ def group_detail(request, pk):
 
     lessons = group.lessons.order_by('-date')
     students = group.enrollments.filter(status='studying').select_related('student')
+    announcements = group.announcements.order_by('-created_at')
+    my_present = Attendance.objects.filter(lesson__group=group, student=request.user, present=True).count()
 
     return render(request, 'study/group_detail.html', {
         'group': group,
         'lessons': lessons,
         'students': students,
+        'announcements': announcements,
+        'my_present': my_present,
         'is_teacher': teacher,
     })
 
@@ -224,3 +228,19 @@ def attendance_save(request, pk):
             Attendance.objects.create(lesson=lesson, student=enrollment.student, present=present)
 
     return redirect('lesson-detail', lesson.pk)
+
+
+@login_required
+def announcement_create(request, pk):
+    group = get_object_or_404(StudyGroup, pk=pk)
+    if not is_teacher_of(request.user, group):
+        raise Http404
+
+    if request.method != 'POST':
+        return redirect('group-detail', group.pk)
+
+    text = request.POST.get('text', '')
+    if text:
+        Announcement.objects.create(group=group, text=text)
+
+    return redirect('group-detail', group.pk)

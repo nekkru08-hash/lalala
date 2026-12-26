@@ -11,4 +11,5 @@ urlpatterns = [
     path('submit/<int:pk>/', views.submit, name='submit'),
     path('grade/<int:pk>/', views.grade, name='grade'),
     path('attendance/<int:pk>/', views.attendance_save, name='attendance-save'),
+    path('announcement-create/<int:pk>/', views.announcement_create, name='announcement-create'),
 ]
