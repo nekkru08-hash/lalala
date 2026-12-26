@@ -9,6 +9,20 @@
   <nav>
     <a href="{% url 'home' %}">AcademyOS</a>
     <a href="{% url 'course-list' %}">Курсы</a>
+
+    {% if user.is_authenticated %}
+      {% if user.is_staff %}
+        <a href="{% url 'admin:index' %}">Админка</a>
+      {% endif %}
+      <span>({{ user.username }}, {{ user.get_role_display }})</span>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button>Выход</button>
+      </form>
+    {% else %}
+      <a href="{% url 'login' %}">Вход</a>
+      <a href="{% url 'register' %}">Регистрация</a>
+    {% endif %}
   </nav>
 
   <main>

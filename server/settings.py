@@ -94,3 +94,5 @@ else:
     }
 
 AUTH_USER_MODEL = 'accounts.User'
+
+AUTHENTICATION_BACKENDS = ['accounts.backends.EmailOrUsername']

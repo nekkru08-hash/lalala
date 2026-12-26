@@ -1,0 +1,13 @@
+from django.contrib.auth.backends import ModelBackend
+from .models import User
+
+
+class EmailOrUsername(ModelBackend):
+    def authenticate(self, request, username=None, password=None, **kwargs):
+        if '@' in username:
+            user = User.objects.filter(email__iexact=username).first()
+        else:
+            user = User.objects.filter(username=username).first()
+        if user and user.check_password(password) and user.is_active:
+            return user
+        return None
