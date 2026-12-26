@@ -47,3 +47,21 @@ class Submission(models.Model):
 
     def is_late(self):
         return self.updated_at.date() > self.assignment.deadline
+
+
+class Attendance(models.Model):
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='attendances')
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='attendances')
+    present = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f'{self.student.username} — {self.lesson.title}'
+
+
+class Announcement(models.Model):
+    group = models.ForeignKey(StudyGroup, on_delete=models.CASCADE, related_name='announcements')
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.text[:30]
