@@ -141,3 +141,54 @@ def enroll(request, pk):
 def my_study(request):
     enrollments = request.user.enrollments.select_related('course', 'group')
     return render(request, 'course/my_study.html', {'enrollments': enrollments})
+
+
+@login_required
+def enrollment_list(request):
+    if not is_admin(request.user):
+        raise Http404
+    enrollments = Enrollment.objects.select_related('student', 'course', 'group').order_by('-created_at')
+    return render(request, 'course/enrollment_list.html', {'enrollments': enrollments})
+
+
+@login_required
+def enrollment_approve(request, pk):
+    if not is_admin(request.user):
+        raise Http404
+
+    enrollment = get_object_or_404(Enrollment, pk=pk, status='pending')
+
+    groups = enrollment.course.groups.all()
+    error = ''
+
+    if request.method == 'POST':
+        group_id = request.POST.get('group')
+        group = get_object_or_404(StudyGroup, pk=group_id, course=enrollment.course)
+
+        if group.places_left() <= 0:
+            error = 'В этой группе нет свободных мест'
+        else:
+            enrollment.group = group
+            enrollment.status = 'studying'
+            enrollment.save()
+            return redirect('enrollment-list')
+
+    return render(request, 'course/enrollment_approve.html', {
+        'enrollment': enrollment,
+        'groups': groups,
+        'error': error,
+    })
+
+
+@login_required
+def enrollment_reject(request, pk):
+    if not is_admin(request.user):
+        raise Http404
+
+    enrollment = get_object_or_404(Enrollment, pk=pk, status__in=['pending', 'studying'])
+
+    if request.method == 'POST':
+        enrollment.status = 'cancelled'
+        enrollment.save()
+
+    return redirect('enrollment-list')
