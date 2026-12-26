@@ -8,4 +8,6 @@ urlpatterns = [
     path('course-create/', views.course_create, name='course-create'),
     path('course-update/<int:pk>/', views.course_update, name='course-update'),
     path('group-create/', views.group_create, name='group-create'),
+    path('enroll/<int:pk>/', views.enroll, name='enroll'),
+    path('my-study/', views.my_study, name='my-study'),
 ]

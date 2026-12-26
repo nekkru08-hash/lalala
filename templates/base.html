@@ -11,6 +11,9 @@
     <a href="{% url 'course-list' %}">Курсы</a>
 
     {% if user.is_authenticated %}
+      {% if user.role == 'student' %}
+        <a href="{% url 'my-study' %}">Моя учёба</a>
+      {% endif %}
       <a href="{% url 'profile' %}">Профиль</a>
       {% if user.is_staff %}
         <a href="{% url 'admin:index' %}">Админка</a>

@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.db.models import Avg, Count
-from .models import Course, StudyGroup
+from .models import Course, StudyGroup, Enrollment
 from .forms import CourseForm, GroupForm
 
 
@@ -116,3 +116,28 @@ def group_create(request):
         form = GroupForm()
 
     return render(request, 'form.html', {'form': form, 'title': 'Новая группа'})
+
+
+@login_required
+def enroll(request, pk):
+    course = get_object_or_404(Course, pk=pk)
+
+    if request.method != 'POST':
+        return redirect('course-detail', course.pk)
+    if request.user.role != 'student':
+        return redirect('course-detail', course.pk)
+    if not course.is_open:
+        return redirect('course-detail', course.pk)
+
+    already = Enrollment.objects.filter(student=request.user, course=course, status__in=['pending', 'studying']).exists()
+    if already:
+        return redirect('course-detail', course.pk)
+
+    Enrollment.objects.create(student=request.user, course=course)
+    return redirect('my-study')
+
+
+@login_required
+def my_study(request):
+    enrollments = request.user.enrollments.select_related('course', 'group')
+    return render(request, 'course/my_study.html', {'enrollments': enrollments})
