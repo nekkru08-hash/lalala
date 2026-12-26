@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>{{ lesson.title }}</h1>
+  <p>{{ lesson.date }} · группа <a href="{% url 'group-detail' lesson.group.pk %}">{{ lesson.group.name }}</a></p>
+  <p>{{ lesson.description|linebreaksbr }}</p>
+  {% if lesson.file %}<p><a href="{{ lesson.file.url }}">Скачать файл</a></p>{% endif %}
+  {% if lesson.link %}<p><a href="{{ lesson.link }}" target="_blank">Ссылка</a></p>{% endif %}
+
+{% endblock %}

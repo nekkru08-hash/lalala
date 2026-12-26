@@ -11,6 +11,7 @@
     <a href="{% url 'course-list' %}">Курсы</a>
 
     {% if user.is_authenticated %}
+      <a href="{% url 'my-groups' %}">Мои группы</a>
       {% if user.role == 'student' %}
         <a href="{% url 'my-study' %}">Моя учёба</a>
       {% endif %}

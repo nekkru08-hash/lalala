@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+  {% if group.image %}<img src="{{ group.image.url }}" alt="">{% endif %}
+  <h1>Группа {{ group.name }}</h1>
+  <p>{{ group.course.title }} · {{ group.teacher.username }} · {{ group.days }} {{ group.time }} · каб. {{ group.room }}</p>
+
+  <h2>Занятия</h2>
+  {% if is_teacher %}
+    <p><a href="{% url 'lesson-create' group.pk %}">+ Занятие</a></p>
+  {% endif %}
+  {% for lesson in lessons %}
+    <p><a href="{% url 'lesson-detail' lesson.pk %}">{{ lesson.date }} — {{ lesson.title }}</a></p>
+  {% empty %}
+    <p>Занятий пока нет</p>
+  {% endfor %}
+
+  <h2>Студенты ({{ students|length }} из {{ group.max_students }})</h2>
+  {% for e in students %}
+    <p>{{ e.student.username }}</p>
+  {% empty %}
+    <p>Студентов пока нет</p>
+  {% endfor %}
+{% endblock %}
