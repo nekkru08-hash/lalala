@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+  {% if course.image %}<img src="{{ course.image.url }}" alt="{{ course.title }}">{% endif %}
+  <h1>{{ course.title }}</h1>
+  {% if not course.is_open %}<p>НАБОР ЗАКРЫТ</p>{% endif %}
+
+  <p>{{ course.description }}</p>
+  <p>{{ course.price }} сомони/мес · {{ course.months }} мес · всего {{ course.full_price }} сомони</p>
+  <p>Просмотров: {{ course.views }}</p>
+
+  <h2>Программа</h2>
+  <p>{{ course.program|linebreaksbr }}</p>
+
+  <h2>Группы</h2>
+  {% for group in groups %}
+    <div>
+      {% if group.image %}<img src="{{ group.image.url }}" alt="">{% endif %}
+      <div>
+      <b>{{ group.name }}</b> · {{ group.teacher.username }} · {{ group.days }} {{ group.time }} · каб. {{ group.room }}
+      · мест: {{ group.places_left }} из {{ group.max_students }}
+      {% if group.places_left == 0 %}— МЕСТ НЕТ{% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <p>Групп пока нет</p>
+  {% endfor %}
+{% endblock %}

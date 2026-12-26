@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>Все курсы</h1>
+  <div>
+  {% for course in courses %}
+    <div>
+      {% if course.image %}<img src="{{ course.image.url }}" alt="">{% endif %}
+      <h3><a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a></h3>
+      <p>{{ course.price }} сомони/мес · {{ course.months }} мес</p>
+      {% if not course.is_open %}<p>НАБОР ЗАКРЫТ</p>{% endif %}
+    </div>
+  {% empty %}
+    <p>Ничего не найдено</p>
+  {% endfor %}
+  </div>
+{% endblock %}
