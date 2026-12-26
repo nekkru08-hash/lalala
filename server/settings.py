@@ -96,3 +96,5 @@ else:
 AUTH_USER_MODEL = 'accounts.User'
 
 AUTHENTICATION_BACKENDS = ['accounts.backends.EmailOrUsername']
+
+LOGIN_URL = 'login'

@@ -2,7 +2,9 @@ import secrets
 from django.shortcuts import render, redirect, get_object_or_404
 from django.core.mail import send_mail
 from django.contrib.auth import login, logout, authenticate
+from django.contrib.auth.decorators import login_required
 from .models import User, EmailCode
+from .forms import ProfileForm
 
 
 def send_code(user, purpose):
@@ -90,3 +92,21 @@ def logout_view(request):
     if request.method == 'POST':
         logout(request)
     return redirect('home')
+
+
+@login_required
+def profile(request):
+    return render(request, 'accounts/profile.html')
+
+
+@login_required
+def profile_edit(request):
+    if request.method == 'POST':
+        form = ProfileForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+            return redirect('profile')
+    else:
+        form = ProfileForm(instance=request.user)
+
+    return render(request, 'accounts/profile_edit.html', {'form': form})
