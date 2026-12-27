@@ -1,26 +1,52 @@
 {% extends 'base.html' %}
 {% block content %}
-  <div>
-  <h1>AcademyOS — учебный центр</h1>
-  <form method="get" action="{% url 'course-list' %}">
-    <input name="q" placeholder="Найти курс">
-    <button>Найти</button>
-  </form>
+  <div class="hero">
+    <div>
+      <h1>Учебный центр AcademyOS</h1>
+      <p>Выберите курс, оставьте заявку и учитесь в группе с преподавателем.</p>
+      <form method="get" action="{% url 'course-list' %}">
+        <input name="q" placeholder="Найти курс" aria-label="Найти курс">
+        <button>Найти</button>
+      </form>
+    </div>
+    <div class="stack">
+      {% for course in new_courses|slice:":3" %}
+        <a href="{% url 'course-detail' course.pk %}" aria-label="{{ course.title }}">
+          <div class="cover">
+            {% if course.image %}<img src="{{ course.image.url }}" alt="">{% else %}<span>{{ course.title|first }}</span>{% endif %}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
   </div>
 
   <h2>Новые курсы</h2>
-  <div>
-  {% for course in new_courses %}
-    <p>{% if course.image %}<img src="{{ course.image.url }}" alt="">{% endif %}<a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a><br>{{ course.price }} сомони/мес · {{ course.months }} мес</p>
-  {% empty %}
-    <p>Курсов пока нет</p>
-  {% endfor %}
+  <div class="grid">
+    {% for course in new_courses %}
+      <div class="card tile">
+        <div class="cover" style="view-transition-name: course-{{ course.pk }}">
+          {% if course.image %}<img src="{{ course.image.url }}" alt="">{% else %}<span>{{ course.title|first }}</span>{% endif %}
+        </div>
+        <div class="tile-body">
+          <h3><a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a></h3>
+          <p class="muted">{{ course.price }} сомони/мес · {{ course.months }} мес</p>
+          <div class="gap"></div>
+          <span class="more">Подробнее</span>
+        </div>
+      </div>
+    {% empty %}
+      <p class="muted">Курсов пока нет</p>
+    {% endfor %}
   </div>
 
   <h2>Популярные</h2>
   <div>
-  {% for course in popular_courses %}
-    <p>{% if course.image %}<img src="{{ course.image.url }}" alt="">{% endif %}<a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a><br>просмотров: {{ course.views }}</p>
-  {% endfor %}
+    {% for course in popular_courses %}
+      <div class="row">
+        {% if course.image %}<img class="thumb" src="{{ course.image.url }}" alt="">{% endif %}
+        <a class="go" href="{% url 'course-detail' course.pk %}">{{ course.title }}</a>
+        <span class="right muted">просмотров: {{ course.views }}</span>
+      </div>
+    {% endfor %}
   </div>
 {% endblock %}

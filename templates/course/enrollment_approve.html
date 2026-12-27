@@ -1,19 +1,25 @@
 {% extends 'base.html' %}
 {% block content %}
-  <h1>Зачислить: {{ enrollment.student.username }} — {{ enrollment.course.title }}</h1>
-  {% if error %}<p>{{ error }}</p>{% endif %}
+  <div class="card box">
+    <h1>Зачислить: {{ enrollment.student.username }}</h1>
+    <p>{{ enrollment.course.title }}</p>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
 
-  {% if groups %}
-    <form method="post">
-      {% csrf_token %}
-      <select name="group" required>
-        {% for g in groups %}
-          <option value="{{ g.pk }}">{{ g.name }} · {{ g.teacher.username }} · мест: {{ g.places_left }}</option>
-        {% endfor %}
-      </select>
-      <button>Зачислить</button>
-    </form>
-  {% else %}
-    <p>У этого курса ещё нет групп. Сначала создайте группу на странице курса.</p>
-  {% endif %}
+    {% if groups %}
+      <form class="form" method="post">
+        {% csrf_token %}
+        <p>
+          <label for="group">Группа</label>
+          <select id="group" name="group" required>
+            {% for g in groups %}
+              <option value="{{ g.pk }}">{{ g.name }} · {{ g.teacher.username }} · мест: {{ g.places_left }}</option>
+            {% endfor %}
+          </select>
+        </p>
+        <button>Зачислить</button>
+      </form>
+    {% else %}
+      <p>У этого курса ещё нет групп. Сначала создайте группу на странице курса.</p>
+    {% endif %}
+  </div>
 {% endblock %}

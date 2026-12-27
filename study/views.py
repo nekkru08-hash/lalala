@@ -102,7 +102,6 @@ def assignment_detail(request, pk):
     group = assignment.lesson.group
     check_member(request.user, group)
 
-    # преподаватель видит все работы
     if is_teacher_of(request.user, group):
         return render(request, 'study/assignment_detail.html', {
             'assignment': assignment,
@@ -110,7 +109,6 @@ def assignment_detail(request, pk):
             'is_teacher': True,
         })
 
-    # студент видит свою работу и сдаёт её
     my_submission = assignment.submissions.filter(student=request.user).first()
     can_submit = my_submission is None or my_submission.status == 'returned'
 

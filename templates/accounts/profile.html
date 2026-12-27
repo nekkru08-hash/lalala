@@ -1,16 +1,21 @@
 {% extends 'base.html' %}
 {% block content %}
-  <h1>Профиль</h1>
-  {% if user.avatar %}
-    <img src="{{ user.avatar.url }}" width="120" alt="аватар">
-  {% endif %}
-  <div>
-  <p>Логин: {{ user.username }}</p>
-  <p>Почта: {{ user.email }}</p>
-  <p>Имя: {{ user.first_name }} {{ user.last_name }}</p>
-  <p>Телефон: {{ user.phone|default:"не указан" }}</p>
-  <p>Роль: {{ user.get_role_display }}</p>
-  <p>О себе: {{ user.bio|default:"—" }}</p>
+  <div class="card box">
+    <div class="head">
+      {% if user.avatar %}
+        <img class="avatar" src="{{ user.avatar.url }}" alt="аватар">
+      {% else %}
+        <div class="avatar">{{ user.username|first|upper }}</div>
+      {% endif %}
+      <a class="btn light" href="{% url 'profile-edit' %}">Редактировать</a>
+    </div>
+    <h1>{{ user.username }}</h1>
+    <dl class="info">
+      <dt>Роль</dt><dd>{{ user.get_role_display }}</dd>
+      <dt>Почта</dt><dd>{{ user.email }}</dd>
+      <dt>Имя</dt><dd>{{ user.first_name }} {{ user.last_name }}</dd>
+      <dt>Телефон</dt><dd>{{ user.phone|default:"не указан" }}</dd>
+      <dt>О себе</dt><dd>{{ user.bio|default:"—" }}</dd>
+    </dl>
   </div>
-  <a href="{% url 'profile-edit' %}">Редактировать</a>
 {% endblock %}

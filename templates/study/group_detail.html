@@ -1,41 +1,55 @@
 {% extends 'base.html' %}
 {% block content %}
-  {% if group.image %}<img src="{{ group.image.url }}" alt="">{% endif %}
-  <h1>Группа {{ group.name }}</h1>
-  <p>{{ group.course.title }} · {{ group.teacher.username }} · {{ group.days }} {{ group.time }} · каб. {{ group.room }}</p>
+  <div class="head">
+    <div>
+      <h1>Группа {{ group.name }}</h1>
+      <p class="muted">{{ group.course.title }} · {{ group.teacher.username }} · {{ group.days }} {{ group.time }} · каб. {{ group.room }}</p>
+    </div>
+    {% if group.image %}<img class="thumb" src="{{ group.image.url }}" alt="">{% endif %}
+  </div>
 
   {% if not is_teacher %}
-    <p>Я был на {{ my_present }} из {{ lessons|length }} занятий</p>
+    <div class="card">Я был на <b>{{ my_present }}</b> из <b>{{ lessons|length }}</b> занятий</div>
   {% endif %}
 
   <h2>Объявления</h2>
   {% if is_teacher %}
-    <form method="post" action="{% url 'announcement-create' group.pk %}">
+    <form class="card form" method="post" action="{% url 'announcement-create' group.pk %}">
       {% csrf_token %}
-      <textarea name="text" placeholder="Например: завтра занятия не будет" required></textarea>
+      <p><textarea name="text" placeholder="Например: завтра занятия не будет" aria-label="Текст объявления" required></textarea></p>
       <button>Опубликовать</button>
     </form>
   {% endif %}
   {% for a in announcements %}
-    <p><span>{{ a.created_at|date:"d.m.Y H:i" }}</span><br>{{ a.text|linebreaksbr }}</p>
+    <div class="card">
+      <p class="muted">{{ a.created_at|date:"d.m.Y H:i" }}</p>
+      {{ a.text|linebreaksbr }}
+    </div>
   {% empty %}
-    <p>Объявлений нет</p>
+    <p class="muted">Объявлений нет</p>
   {% endfor %}
 
-  <h2>Занятия</h2>
-  {% if is_teacher %}
-    <p><a href="{% url 'lesson-create' group.pk %}">+ Занятие</a></p>
-  {% endif %}
-  {% for lesson in lessons %}
-    <p><a href="{% url 'lesson-detail' lesson.pk %}">{{ lesson.date }} — {{ lesson.title }}</a></p>
-  {% empty %}
-    <p>Занятий пока нет</p>
-  {% endfor %}
+  <div class="head section">
+    <h2>Занятия</h2>
+    {% if is_teacher %}<a class="btn small" href="{% url 'lesson-create' group.pk %}">+ Занятие</a>{% endif %}
+  </div>
+  <div>
+    {% for lesson in lessons %}
+      <div class="row">
+        <a class="go" href="{% url 'lesson-detail' lesson.pk %}">{{ lesson.title }}</a>
+        <span class="right muted">{{ lesson.date }}</span>
+      </div>
+    {% empty %}
+      <p class="muted">Занятий пока нет</p>
+    {% endfor %}
+  </div>
 
   <h2>Студенты ({{ students|length }} из {{ group.max_students }})</h2>
-  {% for e in students %}
-    <p>{{ e.student.username }}</p>
-  {% empty %}
-    <p>Студентов пока нет</p>
-  {% endfor %}
+  <div class="card">
+    {% for e in students %}
+      <span class="badge">{{ e.student.username }}</span>
+    {% empty %}
+      <span class="muted">Студентов пока нет</span>
+    {% endfor %}
+  </div>
 {% endblock %}

@@ -1,38 +1,52 @@
 {% extends 'base.html' %}
 {% block content %}
-  {% if course.image %}<img src="{{ course.image.url }}" alt="{{ course.title }}">{% endif %}
-  <h1>{{ course.title }}</h1>
-  {% if not course.is_open %}<p>НАБОР ЗАКРЫТ</p>{% endif %}
+  <div class="course">
+    <div>
+      <div class="cover" style="view-transition-name: course-{{ course.pk }}">
+        {% if course.image %}<img src="{{ course.image.url }}" alt="">{% else %}<span>{{ course.title|first }}</span>{% endif %}
+      </div>
+      <h1>{{ course.title }}</h1>
+      <p class="muted">Просмотров: {{ course.views }}</p>
+      <p>{{ course.description }}</p>
 
-  <p>{{ course.description }}</p>
-  <p>{{ course.price }} сомони/мес · {{ course.months }} мес · всего {{ course.full_price }} сомони</p>
-  <p>Просмотров: {{ course.views }}</p>
-  {% if user.is_authenticated and user.role == 'student' and course.is_open %}
-    <form method="post" action="{% url 'enroll' course.pk %}">
-      {% csrf_token %}
-      <button>Записаться</button>
-    </form>
-  {% endif %}
+      <h2>Программа</h2>
+      <p>{{ course.program|linebreaksbr }}</p>
+    </div>
 
-  <h2>Программа</h2>
-  <p>{{ course.program|linebreaksbr }}</p>
+    <aside class="card">
+      <p class="price">{{ course.price }} <small>сомони/мес</small></p>
+      <p class="muted">{{ course.months }} мес · всего {{ course.full_price }} сомони</p>
+      {% if not course.is_open %}<span class="badge closed">Набор закрыт</span>{% endif %}
+      {% if user.is_authenticated and user.role == 'student' and course.is_open %}
+        <form method="post" action="{% url 'enroll' course.pk %}">
+          {% csrf_token %}
+          <button>Записаться</button>
+        </form>
+      {% endif %}
+      {% if user.role == 'admin' or user.is_superuser %}
+        <a class="btn light small" href="{% url 'course-update' course.pk %}">Изменить курс</a>
+        <a class="btn light small" href="{% url 'group-create' %}">+ Группа</a>
+      {% endif %}
+    </aside>
+  </div>
 
   <h2>Группы</h2>
-  {% for group in groups %}
-    <div>
-      {% if group.image %}<img src="{{ group.image.url }}" alt="">{% endif %}
-      <div>
-      <b>{{ group.name }}</b> · {{ group.teacher.username }} · {{ group.days }} {{ group.time }} · каб. {{ group.room }}
-      · мест: {{ group.places_left }} из {{ group.max_students }}
-      {% if group.places_left == 0 %}— МЕСТ НЕТ{% endif %}
+  <div>
+    {% for group in groups %}
+      <div class="row">
+        {% if group.image %}<img class="thumb" src="{{ group.image.url }}" alt="">{% endif %}
+        <b>{{ group.name }}</b>
+        <span class="muted">{{ group.teacher.username }} · {{ group.days }} {{ group.time }} · каб. {{ group.room }}</span>
+        <span class="right">
+          {% if group.places_left <= 0 %}
+            <span class="badge closed">Мест нет</span>
+          {% else %}
+            <span class="badge studying">мест: {{ group.places_left }} из {{ group.max_students }}</span>
+          {% endif %}
+        </span>
       </div>
-    </div>
-  {% empty %}
-    <p>Групп пока нет</p>
-  {% endfor %}
-  {% if user.role == 'admin' or user.is_superuser %}
-    <hr>
-    <a href="{% url 'course-update' course.pk %}">Изменить курс</a>
-    <a href="{% url 'group-create' %}">+ Группа</a>
-  {% endif %}
+    {% empty %}
+      <p class="muted">Групп пока нет</p>
+    {% endfor %}
+  </div>
 {% endblock %}

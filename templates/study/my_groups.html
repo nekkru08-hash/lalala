@@ -1,15 +1,22 @@
 {% extends 'base.html' %}
 {% block content %}
-  <h1>Мои группы</h1>
-  <div>
-  {% for g in groups %}
-    <p>
-      {% if g.image %}<img src="{{ g.image.url }}" alt="">{% endif %}
-      <a href="{% url 'group-detail' g.pk %}">{{ g.name }}</a>
-      <br>{{ g.course.title }} · {{ g.teacher.username }} · {{ g.days }} {{ g.time }}
-    </p>
-  {% empty %}
-    <p>Групп нет</p>
-  {% endfor %}
+  <div class="head"><h1>Мои группы</h1></div>
+  <div class="grid">
+    {% for g in groups %}
+      <div class="card tile">
+        <div class="cover">
+          {% if g.image %}<img src="{{ g.image.url }}" alt="">{% elif g.course.image %}<img src="{{ g.course.image.url }}" alt="">{% else %}<span>{{ g.name|first }}</span>{% endif %}
+        </div>
+        <div class="tile-body">
+          <h3><a href="{% url 'group-detail' g.pk %}">{{ g.name }}</a></h3>
+          <p>{{ g.course.title }}</p>
+          <p class="muted">{{ g.teacher.username }} · {{ g.days }} {{ g.time }}</p>
+          <div class="gap"></div>
+          <span class="more">Открыть группу</span>
+        </div>
+      </div>
+    {% empty %}
+      <p class="muted">Групп нет</p>
+    {% endfor %}
   </div>
 {% endblock %}

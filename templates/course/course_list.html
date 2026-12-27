@@ -1,35 +1,43 @@
 {% extends 'base.html' %}
 {% block content %}
-  <h1>Все курсы</h1>
-  {% if user.role == 'admin' or user.is_superuser %}
-    <p><a href="{% url 'course-create' %}">+ Добавить курс</a></p>
-  {% endif %}
+  <div class="head">
+    <h1>Все курсы</h1>
+    {% if user.role == 'admin' or user.is_superuser %}
+      <a class="btn" href="{% url 'course-create' %}">+ Добавить курс</a>
+    {% endif %}
+  </div>
 
-  <form method="get">
-    <input name="q" value="{{ q }}" placeholder="Поиск по названию">
-    Цена до <input type="number" name="price_max" value="{{ price_max }}">
-    <label><input type="checkbox" name="only_open" value="1" {% if only_open %}checked{% endif %}> Только открытые</label>
-    <select name="sort">
+  <form class="card filters" method="get">
+    <input name="q" value="{{ q }}" placeholder="Поиск по названию" aria-label="Поиск по названию">
+    <input type="number" name="price_max" value="{{ price_max }}" placeholder="Цена до" aria-label="Цена до">
+    <select name="sort" aria-label="Сортировка">
       <option value="new" {% if sort == 'new' %}selected{% endif %}>Новые</option>
       <option value="cheap" {% if sort == 'cheap' %}selected{% endif %}>Дешевле</option>
       <option value="expensive" {% if sort == 'expensive' %}selected{% endif %}>Дороже</option>
     </select>
+    <label class="check"><input type="checkbox" name="only_open" value="1" {% if only_open %}checked{% endif %}> Только открытые</label>
     <button>Найти</button>
     <a href="{% url 'course-list' %}">Сбросить</a>
   </form>
 
-  <p>Найдено: {{ stats.count }} · Средняя цена {{ stats.avg_price|floatformat:0|default:"—" }}</p>
+  <p class="muted">Найдено: {{ stats.count }} · Средняя цена {{ stats.avg_price|floatformat:0|default:"—" }}</p>
 
-  <div>
-  {% for course in courses %}
-    <div>
-      {% if course.image %}<img src="{{ course.image.url }}" alt="">{% endif %}
-      <h3><a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a></h3>
-      <p>{{ course.price }} сомони/мес · {{ course.months }} мес</p>
-      {% if not course.is_open %}<p>НАБОР ЗАКРЫТ</p>{% endif %}
-    </div>
-  {% empty %}
-    <p>Ничего не найдено</p>
-  {% endfor %}
+  <div class="grid">
+    {% for course in courses %}
+      <div class="card tile">
+        <div class="cover" style="view-transition-name: course-{{ course.pk }}">
+          {% if course.image %}<img src="{{ course.image.url }}" alt="">{% else %}<span>{{ course.title|first }}</span>{% endif %}
+        </div>
+        <div class="tile-body">
+          <h3><a href="{% url 'course-detail' course.pk %}">{{ course.title }}</a></h3>
+          <p class="muted">{{ course.price }} сомони/мес · {{ course.months }} мес</p>
+          {% if not course.is_open %}<p><span class="badge closed">Набор закрыт</span></p>{% endif %}
+          <div class="gap"></div>
+          <span class="more">Подробнее</span>
+        </div>
+      </div>
+    {% empty %}
+      <p>Ничего не найдено</p>
+    {% endfor %}
   </div>
 {% endblock %}

@@ -1,12 +1,22 @@
 {% extends 'base.html' %}
 {% block content %}
-  <h1>Статистика</h1>
-  <p>Курсов: {{ courses_count }} · Групп: {{ groups_count }}</p>
-  <p>Заявок: {{ pending_count }} · Учатся: {{ studying_count }}</p>
-  <p>Средняя цена курса: {{ avg_price|floatformat:0|default:"—" }} сомони</p>
+  <div class="head"><h1>Статистика</h1></div>
+  <div class="grid">
+    <div class="card"><div class="number">{{ courses_count }}</div>Курсов</div>
+    <div class="card"><div class="number">{{ groups_count }}</div>Групп</div>
+    <div class="card"><div class="number">{{ pending_count }}</div>Заявок</div>
+    <div class="card"><div class="number">{{ studying_count }}</div>Учатся</div>
+    <div class="card"><div class="number">{{ avg_price|floatformat:0|default:"—" }}</div>Средняя цена курса, сомони</div>
+  </div>
 
   <h2>Топ-5 курсов</h2>
-  {% for c in top_courses %}
-    <p><a href="{% url 'course-detail' c.pk %}">{{ c.title }}</a> — {{ c.total }} записей</p>
-  {% endfor %}
+  <div>
+    {% for c in top_courses %}
+      <div class="row">
+        <b>{{ forloop.counter }}</b>
+        <a class="go" href="{% url 'course-detail' c.pk %}">{{ c.title }}</a>
+        <span class="right muted">записей: {{ c.total }}</span>
+      </div>
+    {% endfor %}
+  </div>
 {% endblock %}

@@ -1,41 +1,52 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}AcademyOS{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
 </head>
 <body>
-  <nav>
-    <a href="{% url 'home' %}">AcademyOS</a>
-    <a href="{% url 'course-list' %}">Курсы</a>
-    <a href="{% url 'stats' %}">Статистика</a>
+  {% with page=request.resolver_match.url_name %}
+  <header class="header">
+    <nav class="nav">
+      <a class="logo" href="{% url 'home' %}">AcademyOS</a>
+      <a class="link {% if page == 'course-list' %}active{% endif %}" href="{% url 'course-list' %}">Курсы</a>
+      <a class="link {% if page == 'stats' %}active{% endif %}" href="{% url 'stats' %}">Статистика</a>
 
-    {% if user.is_authenticated %}
-      <a href="{% url 'my-groups' %}">Мои группы</a>
-      {% if user.role == 'student' %}
-        <a href="{% url 'my-study' %}">Моя учёба</a>
+      {% if user.is_authenticated %}
+        <a class="link {% if page == 'my-groups' %}active{% endif %}" href="{% url 'my-groups' %}">Мои группы</a>
+        {% if user.role == 'student' %}
+          <a class="link {% if page == 'my-study' %}active{% endif %}" href="{% url 'my-study' %}">Моя учёба</a>
+        {% endif %}
+        {% if user.role == 'admin' or user.is_superuser %}
+          <a class="link {% if page == 'enrollment-list' %}active{% endif %}" href="{% url 'enrollment-list' %}">Заявки</a>
+        {% endif %}
+        {% if user.is_staff %}
+          <a class="link" href="{% url 'admin:index' %}">Админка</a>
+        {% endif %}
+        <div class="nav-user">
+          <a class="link {% if page == 'profile' %}active{% endif %}" href="{% url 'profile' %}">{{ user.username }}</a>
+          <span class="muted">{{ user.get_role_display }}</span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="light small">Выход</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="nav-user">
+          <a class="link {% if page == 'login' %}active{% endif %}" href="{% url 'login' %}">Вход</a>
+          <a class="btn small" href="{% url 'register' %}">Регистрация</a>
+        </div>
       {% endif %}
-      {% if user.role == 'admin' or user.is_superuser %}
-        <a href="{% url 'enrollment-list' %}">Заявки</a>
-      {% endif %}
-      <a href="{% url 'profile' %}">Профиль</a>
-      {% if user.is_staff %}
-        <a href="{% url 'admin:index' %}">Админка</a>
-      {% endif %}
-      <span>({{ user.username }}, {{ user.get_role_display }})</span>
-      <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button>Выход</button>
-      </form>
-    {% else %}
-      <a href="{% url 'login' %}">Вход</a>
-      <a href="{% url 'register' %}">Регистрация</a>
-    {% endif %}
-  </nav>
+    </nav>
+  </header>
+  {% endwith %}
 
-  <main>
+  <main class="page">
     {% block content %}{% endblock %}
   </main>
+  <script src="{% static 'script.js' %}"></script>
 </body>
 </html>

@@ -38,4 +38,4 @@ User, EmailCode, Course, StudyGroup, Enrollment, Payment, Lesson, Assignment, Su
 
 ## Помощь ИИ
 
-HTML без дизайна (простые теги, без CSS). Код Python разобран и объясняю сам.
+HTML, CSS и JS сделаны с помощью ИИ. Фото курсов — Unsplash. Код Python разобран и объясняю сам.

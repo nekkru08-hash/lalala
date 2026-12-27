@@ -1,34 +1,41 @@
 {% extends 'base.html' %}
 {% block content %}
-  <h1>{{ lesson.title }}</h1>
-  <p>{{ lesson.date }} · группа <a href="{% url 'group-detail' lesson.group.pk %}">{{ lesson.group.name }}</a></p>
-  <p>{{ lesson.description|linebreaksbr }}</p>
-  {% if lesson.file %}<p><a href="{{ lesson.file.url }}">Скачать файл</a></p>{% endif %}
-  {% if lesson.link %}<p><a href="{{ lesson.link }}" target="_blank">Ссылка</a></p>{% endif %}
+  <div class="card">
+    <h1>{{ lesson.title }}</h1>
+    <p class="muted">{{ lesson.date }} · группа <a href="{% url 'group-detail' lesson.group.pk %}">{{ lesson.group.name }}</a></p>
+    <p>{{ lesson.description|linebreaksbr }}</p>
+    {% if lesson.file %}<a class="btn light small" href="{{ lesson.file.url }}">Скачать файл</a>{% endif %}
+    {% if lesson.link %}<a class="btn light small" href="{{ lesson.link }}" target="_blank">Ссылка</a>{% endif %}
+  </div>
 
-  <h2>Задания</h2>
-  {% if is_teacher %}
-    <p><a href="{% url 'assignment-create' lesson.pk %}">+ Задание</a></p>
-  {% endif %}
-  {% for a in assignments %}
-    <p><a href="{% url 'assignment-detail' a.pk %}">{{ a.title }}</a> · до {{ a.deadline }} · макс. {{ a.max_score }}</p>
-  {% empty %}
-    <p>Заданий нет</p>
-  {% endfor %}
+  <div class="head section">
+    <h2>Задания</h2>
+    {% if is_teacher %}<a class="btn small" href="{% url 'assignment-create' lesson.pk %}">+ Задание</a>{% endif %}
+  </div>
+  <div>
+    {% for a in assignments %}
+      <div class="row">
+        <a class="go" href="{% url 'assignment-detail' a.pk %}">{{ a.title }}</a>
+        <span class="right muted">до {{ a.deadline }} · макс. {{ a.max_score }}</span>
+      </div>
+    {% empty %}
+      <p class="muted">Заданий нет</p>
+    {% endfor %}
+  </div>
 
   {% if is_teacher %}
     <h2>Посещаемость</h2>
-    <form method="post" action="{% url 'attendance-save' lesson.pk %}">
+    <form class="card" method="post" action="{% url 'attendance-save' lesson.pk %}">
       {% csrf_token %}
       {% for e in students %}
         <p>
-          <label>
+          <label class="check">
             <input type="checkbox" name="present" value="{{ e.student.pk }}" {% if e.student.pk in present_ids %}checked{% endif %}>
             {{ e.student.username }}
           </label>
         </p>
       {% empty %}
-        <p>В группе нет студентов</p>
+        <p class="muted">В группе нет студентов</p>
       {% endfor %}
       <button>Сохранить</button>
     </form>
