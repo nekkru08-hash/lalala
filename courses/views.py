@@ -6,12 +6,19 @@ from .models import Course, StudyGroup, Enrollment
 from .forms import CourseForm, GroupForm
 
 
+def is_admin(user):
+    return user.is_superuser or user.role == 'admin'
+
+
+def check_admin(user):
+    if not is_admin(user):
+        raise Http404
+
+
 def home(request):
-    new_courses = Course.objects.filter(is_open=True).order_by('-created_at')[:6]
-    popular_courses = Course.objects.order_by('-views')[:4]
     return render(request, 'course/home.html', {
-        'new_courses': new_courses,
-        'popular_courses': popular_courses,
+        'new_courses': Course.objects.filter(is_open=True).order_by('-created_at')[:6],
+        'popular_courses': Course.objects.order_by('-views')[:4],
     })
 
 
@@ -37,11 +44,9 @@ def course_list(request):
     else:
         courses = courses.order_by('-created_at')
 
-    stats = courses.aggregate(count=Count('id'), avg_price=Avg('price'))
-
     return render(request, 'course/course_list.html', {
         'courses': courses,
-        'stats': stats,
+        'stats': courses.aggregate(count=Count('id'), avg_price=Avg('price')),
         'q': q,
         'price_max': price_max,
         'only_open': only_open,
@@ -55,65 +60,45 @@ def course_detail(request, pk):
     course.views += 1
     course.save()
 
-    groups = course.groups.select_related('teacher')
-
     return render(request, 'course/course_detail.html', {
         'course': course,
-        'groups': groups,
+        'groups': course.groups.select_related('teacher'),
     })
-
-
-def is_admin(user):
-    if user.is_superuser:
-        return True
-    return user.role == 'admin'
 
 
 @login_required
 def course_create(request):
-    if not is_admin(request.user):
-        raise Http404
+    check_admin(request.user)
 
-    if request.method == 'POST':
-        form = CourseForm(request.POST, request.FILES)
-        if form.is_valid():
-            course = form.save()
-            return redirect('course-detail', course.pk)
-    else:
-        form = CourseForm()
+    form = CourseForm(request.POST or None, request.FILES or None)
+    if form.is_valid():
+        course = form.save()
+        return redirect('course-detail', course.pk)
 
     return render(request, 'form.html', {'form': form, 'title': 'Новый курс'})
 
 
 @login_required
 def course_update(request, pk):
-    if not is_admin(request.user):
-        raise Http404
+    check_admin(request.user)
     course = get_object_or_404(Course, pk=pk)
 
-    if request.method == 'POST':
-        form = CourseForm(request.POST, request.FILES, instance=course)
-        if form.is_valid():
-            form.save()
-            return redirect('course-detail', course.pk)
-    else:
-        form = CourseForm(instance=course)
+    form = CourseForm(request.POST or None, request.FILES or None, instance=course)
+    if form.is_valid():
+        form.save()
+        return redirect('course-detail', course.pk)
 
     return render(request, 'form.html', {'form': form, 'title': 'Изменить курс'})
 
 
 @login_required
 def group_create(request):
-    if not is_admin(request.user):
-        raise Http404
+    check_admin(request.user)
 
-    if request.method == 'POST':
-        form = GroupForm(request.POST, request.FILES)
-        if form.is_valid():
-            group = form.save()
-            return redirect('course-detail', group.course.pk)
-    else:
-        form = GroupForm()
+    form = GroupForm(request.POST or None, request.FILES or None)
+    if form.is_valid():
+        group = form.save()
+        return redirect('course-detail', group.course.pk)
 
     return render(request, 'form.html', {'form': form, 'title': 'Новая группа'})
 
@@ -122,15 +107,9 @@ def group_create(request):
 def enroll(request, pk):
     course = get_object_or_404(Course, pk=pk)
 
-    if request.method != 'POST':
-        return redirect('course-detail', course.pk)
-    if request.user.role != 'student':
-        return redirect('course-detail', course.pk)
-    if not course.is_open:
-        return redirect('course-detail', course.pk)
+    already = course.enrollments.filter(student=request.user, status__in=['pending', 'studying']).exists()
 
-    already = Enrollment.objects.filter(student=request.user, course=course, status__in=['pending', 'studying']).exists()
-    if already:
+    if request.method != 'POST' or request.user.role != 'student' or not course.is_open or already:
         return redirect('course-detail', course.pk)
 
     Enrollment.objects.create(student=request.user, course=course)
@@ -145,26 +124,19 @@ def my_study(request):
 
 @login_required
 def enrollment_list(request):
-    if not is_admin(request.user):
-        raise Http404
+    check_admin(request.user)
     enrollments = Enrollment.objects.select_related('student', 'course', 'group').order_by('-created_at')
     return render(request, 'course/enrollment_list.html', {'enrollments': enrollments})
 
 
 @login_required
 def enrollment_approve(request, pk):
-    if not is_admin(request.user):
-        raise Http404
-
+    check_admin(request.user)
     enrollment = get_object_or_404(Enrollment, pk=pk, status='pending')
-
-    groups = enrollment.course.groups.all()
     error = ''
 
     if request.method == 'POST':
-        group_id = request.POST.get('group')
-        group = get_object_or_404(StudyGroup, pk=group_id, course=enrollment.course)
-
+        group = get_object_or_404(StudyGroup, pk=request.POST.get('group'), course=enrollment.course)
         if group.places_left() <= 0:
             error = 'В этой группе нет свободных мест'
         else:
@@ -175,16 +147,14 @@ def enrollment_approve(request, pk):
 
     return render(request, 'course/enrollment_approve.html', {
         'enrollment': enrollment,
-        'groups': groups,
+        'groups': enrollment.course.groups.all(),
         'error': error,
     })
 
 
 @login_required
 def enrollment_reject(request, pk):
-    if not is_admin(request.user):
-        raise Http404
-
+    check_admin(request.user)
     enrollment = get_object_or_404(Enrollment, pk=pk, status__in=['pending', 'studying'])
 
     if request.method == 'POST':
@@ -195,18 +165,11 @@ def enrollment_reject(request, pk):
 
 
 def stats(request):
-    courses_count = Course.objects.count()
-    groups_count = StudyGroup.objects.count()
-    pending_count = Enrollment.objects.filter(status='pending').count()
-    studying_count = Enrollment.objects.filter(status='studying').count()
-    avg_price = Course.objects.aggregate(avg=Avg('price'))['avg']
-    top_courses = Course.objects.annotate(total=Count('enrollments')).order_by('-total')[:5]
-
     return render(request, 'course/stats.html', {
-        'courses_count': courses_count,
-        'groups_count': groups_count,
-        'pending_count': pending_count,
-        'studying_count': studying_count,
-        'avg_price': avg_price,
-        'top_courses': top_courses,
+        'courses_count': Course.objects.count(),
+        'groups_count': StudyGroup.objects.count(),
+        'pending_count': Enrollment.objects.filter(status='pending').count(),
+        'studying_count': Enrollment.objects.filter(status='studying').count(),
+        'avg_price': Course.objects.aggregate(avg=Avg('price'))['avg'],
+        'top_courses': Course.objects.annotate(total=Count('enrollments')).order_by('-total')[:5],
     })
